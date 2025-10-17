@@ -1,0 +1,143 @@
+import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, NavLink, Link } from 'react-router-dom';
+
+// ---------- Header ----------
+function Header() {
+  return (
+    <header className="bg-[#E6D0EB] shadow-sm sticky top-0 z-10">
+      <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#C8A2C8] flex items-center justify-center text-white font-bold">BH</div>
+          <h1 className="text-xl font-bold text-[#4B2055]">BioHelp</h1>
+        </div>
+        <nav className="space-x-3">
+          <NavLink to="/" end className={({isActive}) => isActive ? 'text-white bg-[#C8A2C8] px-3 py-2 rounded' : 'text-[#4B2055] hover:underline'}>Home</NavLink>
+          <NavLink to="/guides" className={({isActive}) => isActive ? 'text-white bg-[#C8A2C8] px-3 py-2 rounded' : 'text-[#4B2055] hover:underline'}>Guides</NavLink>
+          <NavLink to="/quizzes" className={({isActive}) => isActive ? 'text-white bg-[#C8A2C8] px-3 py-2 rounded' : 'text-[#4B2055] hover:underline'}>Quizzes</NavLink>
+          <NavLink to="/flashcards" className={({isActive}) => isActive ? 'text-white bg-[#C8A2C8] px-3 py-2 rounded' : 'text-[#4B2055] hover:underline'}>Flashcards</NavLink>
+          <NavLink to="/videos" className={({isActive}) => isActive ? 'text-white bg-[#C8A2C8] px-3 py-2 rounded' : 'text-[#4B2055] hover:underline'}>Videos</NavLink>
+          <NavLink to="/tutoring" className={({isActive}) => isActive ? 'text-white bg-[#C8A2C8] px-3 py-2 rounded' : 'text-[#4B2055] hover:underline'}>Tutoring</NavLink>
+          <NavLink to="/admin" className={({isActive}) => isActive ? 'text-white bg-[#C8A2C8] px-3 py-2 rounded' : 'text-[#4B2055] hover:underline'}>Admin</NavLink>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+// ---------- Home ----------
+function Home() {
+  return (
+    <div className="text-center py-12 bg-purple-50">
+      <h2 className="text-3xl font-bold text-[#4B2055] mb-4">Welcome to BioHelp</h2>
+      <p className="text-gray-700 max-w-2xl mx-auto mb-6">
+        A biology study website made for 9th graders! Explore study guides, quizzes, and flashcards for both semesters. Search for topics and request free tutoring sessions!
+      </p>
+      <Link to="/guides" className="bg-[#C8A2C8] text-white px-4 py-2 rounded font-medium">Start Learning</Link>
+    </div>
+  );
+}
+
+// ---------- Guides ----------
+function Guides({ guides }) {
+  const [search, setSearch] = useState('');
+  const filtered = guides.filter(g => g.title.toLowerCase().includes(search.toLowerCase()));
+  return (
+    <div className="max-w-4xl mx-auto p-6">
+      <h2 className="text-2xl font-bold text-[#4B2055] mb-4">Study Guides</h2>
+      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search topics..." className="w-full p-2 border rounded mb-4"/>
+      {filtered.map(g => (
+        <details key={g.id} className="bg-white p-4 mb-2 rounded shadow">
+          <summary className="font-semibold text-[#4B2055]">{g.title}</summary>
+          <p>{g.content}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+// ---------- Quizzes ----------
+function Quizzes({ quizzes }) {
+  const [search, setSearch] = useState('');
+  const filtered = quizzes.filter(q => q.title.toLowerCase().includes(search.toLowerCase()));
+  return (
+    <div className="max-w-4xl mx-auto p-6">
+      <h2 className="text-2xl font-bold text-[#4B2055] mb-4">Quizzes</h2>
+      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search quizzes..." className="w-full p-2 border rounded mb-4"/>
+      {filtered.map(q => (
+        <div key={q.id} className="bg-white p-4 mb-2 rounded shadow">{q.title}</div>
+      ))}
+    </div>
+  );
+}
+
+// ---------- Flashcards ----------
+function Flashcards({ flashcards }) {
+  const [search, setSearch] = useState('');
+  const filtered = flashcards.filter(f => f.term.toLowerCase().includes(search.toLowerCase()));
+  const [index, setIndex] = useState(0);
+  const [showDef, setShowDef] = useState(false);
+
+  const nextCard = () => {
+    setShowDef(false);
+    setIndex((index + 1) % filtered.length);
+  };
+
+  return (
+    <div className="max-w-md mx-auto p-6 text-center">
+      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search terms..." className="w-full p-2 border rounded mb-4"/>
+      {filtered.length > 0 ? (
+        <div className="bg-white rounded p-8 shadow cursor-pointer" onClick={() => setShowDef(!showDef)}>
+          <h3 className="text-xl font-semibold text-[#4B2055]">{showDef ? filtered[index].def : filtered[index].term}</h3>
+        </div>
+      ) : (<p>No flashcards found.</p>)}
+      {filtered.length > 1 && <button onClick={nextCard} className="mt-4 px-4 py-2 bg-[#C8A2C8] text-white rounded">Next</button>}
+    </div>
+  );
+}
+
+// ---------- Videos ----------
+function Videos({ videos }) {
+  const [search, setSearch] = useState('');
+  const filtered = videos.filter(v => v.title.toLowerCase().includes(search.toLowerCase()));
+  return (
+    <div className="max-w-4xl mx-auto p-6">
+      <h2 className="text-2xl font-bold text-[#4B2055] mb-4">Videos</h2>
+      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search videos..." className="w-full p-2 border rounded mb-4"/>
+      {filtered.map(v => (<div key={v.title} className="bg-white p-4 mb-2 rounded shadow">{v.title}</div>))}
+    </div>
+  );
+}
+
+// ---------- Tutoring ----------
+function Tutoring() {
+  const [name,setName] = useState('');
+  const [email,setEmail] = useState('');
+  const [msg,setMsg] = useState('');
+  const [submitted,setSubmitted] = useState(false);
+  const handleSubmit = (e) => { e.preventDefault(); setSubmitted(true); };
+
+  return (
+    <div className="max-w-lg mx-auto p-6">
+      <h2 className="text-2xl font-bold text-[#4B2055] mb-4">Request Free Tutoring</h2>
+      {!submitted ? (
+        <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow">
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your Name" className="w-full border p-2 rounded" required />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your Email" className="w-full border p-2 rounded" required />
+          <textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="What do you need help with?" className="w-full border p-2 rounded" required></textarea>
+          <button type="submit" className="bg-[#C8A2C8] text-white px-4 py-2 rounded">Submit</button>
+        </form>
+      ) : (
+        <div className="bg-white p-6 rounded shadow text-center">
+          <h3 className="font-semibold text-[#4B2055] mb-2">Thank you, {name}!</h3>
+          <p>We’ll contact you at {email} soon.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Admin Page ----------
+function Admin({ setGuides, setQuizzes, setFlashcards, setVideos }) {
+  const [type, setType] = useState('guide');
+  const [title]()
+
